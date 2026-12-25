@@ -1,0 +1,23 @@
+# Add a separate site; do not replace the site's existing configuration.
+# Obtain a certificate for this subdomain before enabling this TLS block.
+server {
+    listen 443 ssl;
+    server_name connect.example.com;
+    ssl_certificate /etc/letsencrypt/live/connect.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/connect.example.com/privkey.pem;
+    client_max_body_size 16k;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    # Invitation codes and OAuth parameters must not enter access logs.
+    access_log off;
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_buffering off;
+        proxy_read_timeout 90s;
+    }
+}

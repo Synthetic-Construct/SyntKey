@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syntkey"
+version = "0.3.0"
+description = "BLE bridge for the SyntKey USB keyboard prototype"
+requires-python = ">=3.11"
+dependencies = ["bleak==3.0.1"]
+
+[project.scripts]
+syntkey = "syntkey.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["bridge"]

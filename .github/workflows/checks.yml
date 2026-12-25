@@ -1,0 +1,44 @@
+name: Checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  protocols-and-relay:
+    runs-on: ubuntu-24.04
+    env:
+      SYNTKEY_PUBLIC_URL: https://connect.example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: |
+          python -m pip install -e . -r mcp/requirements.lock -e mcp -r firmware/installer/requirements.txt
+          python -m unittest discover -s tests -v
+          python -m pytest mcp/tests -q
+          python -m unittest discover -s firmware/installer -v
+          docker compose -f mcp/deploy/compose.yaml config --quiet
+          docker compose -f mcp/deploy/compose.yaml build
+  app:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: git clone --depth 1 --branch 3.50.0 https://github.com/flutter/flutter.git app/.tools/flutter
+      - run: |
+          bash app/tool/flutter.sh pub get
+          bash app/tool/flutter.sh analyze
+          bash app/tool/flutter.sh test test tool/preview_test.dart
+          bash app/tool/flutter.sh build apk --debug
+  firmware:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v5.5
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          . /opt/esp/idf/export.sh
+          python scripts/package_firmware.py --board xiao_esp32s3_plus

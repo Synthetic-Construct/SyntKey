@@ -1,0 +1,6 @@
+dist/
+installer/.venv/
+installer/.cache/
+installer/build/
+installer/dist/
+installer/*.spec

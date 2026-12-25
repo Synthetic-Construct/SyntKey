@@ -1,0 +1,11 @@
+{
+  "id": "xiao_esp32s3_plus",
+  "name": "Seeed XIAO ESP32S3 Plus",
+  "chip": "esp32s3",
+  "flash_size": "16MB",
+  "usb": "Board USB-C port, data cable required",
+  "antenna": "Attach the supplied external 2.4 GHz antenna before powering the board",
+  "status": "beta: provisioning and secure BLE require hardware acceptance",
+  "nvs_offset": "0x9000",
+  "nvs_size": "0x6000"
+}

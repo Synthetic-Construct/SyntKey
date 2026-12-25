@@ -1,0 +1,33 @@
+services:
+  connect:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    init: true
+    command:
+      - --hosted
+      - --state-dir
+      - /state
+      - --host
+      - 0.0.0.0
+      - --public-url
+      - "${SYNTKEY_PUBLIC_URL:?Set the public HTTPS origin of your relay}"
+      - --trusted-proxy
+      - '*'
+    ports:
+      - '127.0.0.1:8787:8787'
+    volumes:
+      - syntkey-state:/state
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 30s
+
+volumes:
+  syntkey-state:

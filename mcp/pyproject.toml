@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syntkey-mcp"
+version = "0.4.0"
+description = "OAuth-protected Grok MCP connector and SyntKey device relay"
+requires-python = ">=3.12"
+dependencies = ["mcp==2.3.0", "uvicorn==0.56.0", "qrcode==8.2"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "httpx==0.29.0"]
+
+[project.scripts]
+syntkey-mcp = "syntkey_mcp.server:main"
+syntkey-admin = "syntkey_mcp.admin:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
